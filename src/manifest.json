@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "BookmarkBrain",
+  "version": "1.0.0",
+  "description": "Smart bookmark search with fuzzy matching - find any bookmark instantly",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    },
+    "default_title": "BookmarkBrain - Search your bookmarks"
+  },
+  "permissions": [
+    "bookmarks",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+B",
+        "mac": "Command+Shift+B"
+      },
+      "description": "Open BookmarkBrain"
+    }
+  },
+  "minimum_chrome_version": "116"
+}
