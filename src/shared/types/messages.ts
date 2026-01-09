@@ -1,0 +1,43 @@
+import type { FlattenedBookmark, BookmarkFolder } from './bookmark';
+
+// Request types
+export interface GetBookmarksRequest {
+  type: 'GET_ALL_BOOKMARKS';
+}
+
+export interface GetFoldersRequest {
+  type: 'GET_FOLDERS';
+}
+
+export interface GetBookmarksByFolderRequest {
+  type: 'GET_BOOKMARKS_BY_FOLDER';
+  folderId: string;
+}
+
+export type MessageRequest =
+  | GetBookmarksRequest
+  | GetFoldersRequest
+  | GetBookmarksByFolderRequest;
+
+// Response types
+export interface BookmarksResponse {
+  type: 'BOOKMARKS_RESPONSE';
+  data: FlattenedBookmark[];
+}
+
+export interface FoldersResponse {
+  type: 'FOLDERS_RESPONSE';
+  data: BookmarkFolder[];
+}
+
+export interface ErrorResponse {
+  type: 'ERROR';
+  error: string;
+}
+
+export type MessageResponse = BookmarksResponse | FoldersResponse | ErrorResponse;
+
+// Event types (background -> popup)
+export interface BookmarksUpdatedEvent {
+  type: 'BOOKMARKS_UPDATED';
+}
