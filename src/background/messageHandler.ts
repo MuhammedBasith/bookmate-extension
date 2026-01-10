@@ -3,11 +3,14 @@ import type {
   MessageResponse,
   GetBookmarksByFolderRequest,
 } from '../shared/types/messages';
+import type { AuthResponse } from '../shared/types/auth';
 import { bookmarkService } from './bookmarkService';
+import { authService } from './authService';
 
 export async function handleMessage(message: MessageRequest): Promise<MessageResponse> {
   try {
     switch (message.type) {
+      // Bookmark messages
       case 'GET_ALL_BOOKMARKS':
         return {
           type: 'BOOKMARKS_RESPONSE',
@@ -28,6 +31,19 @@ export async function handleMessage(message: MessageRequest): Promise<MessageRes
           ),
         };
 
+      // Auth messages
+      case 'AUTH_LOGIN':
+        return await handleAuthLogin();
+
+      case 'AUTH_LOGOUT':
+        return await handleAuthLogout();
+
+      case 'AUTH_GET_STATE':
+        return await handleAuthGetState();
+
+      case 'AUTH_REFRESH':
+        return await handleAuthRefresh();
+
       default:
         return {
           type: 'ERROR',
@@ -38,6 +54,68 @@ export async function handleMessage(message: MessageRequest): Promise<MessageRes
     return {
       type: 'ERROR',
       error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+}
+
+async function handleAuthLogin(): Promise<AuthResponse> {
+  try {
+    const authState = await authService.signIn();
+    return {
+      type: 'AUTH_LOGIN_RESPONSE',
+      success: true,
+      data: authState,
+    };
+  } catch (error) {
+    return {
+      type: 'AUTH_ERROR',
+      error: error instanceof Error ? error.message : 'Login failed',
+    };
+  }
+}
+
+async function handleAuthLogout(): Promise<AuthResponse> {
+  try {
+    await authService.signOut();
+    return {
+      type: 'AUTH_LOGOUT_RESPONSE',
+      success: true,
+    };
+  } catch (error) {
+    return {
+      type: 'AUTH_ERROR',
+      error: error instanceof Error ? error.message : 'Logout failed',
+    };
+  }
+}
+
+async function handleAuthGetState(): Promise<AuthResponse> {
+  try {
+    const authState = await authService.getAuthState();
+    return {
+      type: 'AUTH_STATE_RESPONSE',
+      data: authState,
+    };
+  } catch (error) {
+    return {
+      type: 'AUTH_ERROR',
+      error: error instanceof Error ? error.message : 'Failed to get auth state',
+    };
+  }
+}
+
+async function handleAuthRefresh(): Promise<AuthResponse> {
+  try {
+    const authState = await authService.refreshAuth();
+    return {
+      type: 'AUTH_LOGIN_RESPONSE',
+      success: true,
+      data: authState,
+    };
+  } catch (error) {
+    return {
+      type: 'AUTH_ERROR',
+      error: error instanceof Error ? error.message : 'Token refresh failed',
     };
   }
 }
