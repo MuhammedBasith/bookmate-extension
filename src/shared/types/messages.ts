@@ -1,4 +1,22 @@
 import type { FlattenedBookmark, BookmarkFolder } from './bookmark';
+import type {
+  AuthRequest,
+  AuthResponse,
+  AuthLoginRequest,
+  AuthLogoutRequest,
+  AuthGetStateRequest,
+  AuthRefreshRequest,
+} from './auth';
+
+// Re-export auth types for convenience
+export type {
+  AuthRequest,
+  AuthResponse,
+  AuthLoginRequest,
+  AuthLogoutRequest,
+  AuthGetStateRequest,
+  AuthRefreshRequest,
+};
 
 // Request types
 export interface GetBookmarksRequest {
@@ -17,7 +35,8 @@ export interface GetBookmarksByFolderRequest {
 export type MessageRequest =
   | GetBookmarksRequest
   | GetFoldersRequest
-  | GetBookmarksByFolderRequest;
+  | GetBookmarksByFolderRequest
+  | AuthRequest;
 
 // Response types
 export interface BookmarksResponse {
@@ -35,9 +54,13 @@ export interface ErrorResponse {
   error: string;
 }
 
-export type MessageResponse = BookmarksResponse | FoldersResponse | ErrorResponse;
+export type MessageResponse = BookmarksResponse | FoldersResponse | ErrorResponse | AuthResponse;
 
 // Event types (background -> popup)
 export interface BookmarksUpdatedEvent {
   type: 'BOOKMARKS_UPDATED';
+}
+
+export interface AuthStateChangedEvent {
+  type: 'AUTH_STATE_CHANGED';
 }
