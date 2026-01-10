@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "BookmarkBrain",
+  "name": "BookMate",
   "version": "1.0.0",
   "description": "Smart bookmark search with fuzzy matching - find any bookmark instantly",
   "icons": {
@@ -16,7 +16,7 @@
       "32": "icons/icon-32.png",
       "48": "icons/icon-48.png"
     },
-    "default_title": "BookmarkBrain - Search your bookmarks"
+    "default_title": "BookMate - Search your bookmarks"
   },
   "permissions": [
     "bookmarks",
@@ -32,7 +32,7 @@
         "default": "Ctrl+Shift+B",
         "mac": "Command+Shift+B"
       },
-      "description": "Open BookmarkBrain"
+      "description": "Open BookMate"
     }
   },
   "minimum_chrome_version": "116"

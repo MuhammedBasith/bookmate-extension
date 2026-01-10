@@ -1,4 +1,4 @@
-# BookmarkBrain
+# BookMate
 
 A modern Chrome extension for searching and managing your bookmarks with fuzzy search capabilities.
 
@@ -31,7 +31,7 @@ A modern Chrome extension for searching and managing your bookmarks with fuzzy s
    - Select the `dist` folder from this project
 
 4. **Test the extension:**
-   - Click the BookmarkBrain icon in your toolbar
+   - Click the BookMate icon in your toolbar
    - Or use `Cmd+Shift+B` / `Ctrl+Shift+B`
 
 ### Development

@@ -26,4 +26,4 @@ chrome.bookmarks.onRemoved.addListener(() => bookmarkService.invalidateCache());
 chrome.bookmarks.onChanged.addListener(() => bookmarkService.invalidateCache());
 chrome.bookmarks.onMoved.addListener(() => bookmarkService.invalidateCache());
 
-console.log('BookmarkBrain service worker initialized');
+console.log('BookMate service worker initialized');
