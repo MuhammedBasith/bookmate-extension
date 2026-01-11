@@ -1,5 +1,6 @@
 import { handleMessage } from './messageHandler';
 import { bookmarkService } from './bookmarkService';
+import { syncService } from './syncService';
 import type { MessageRequest } from '../shared/types/messages';
 
 // Listen for messages from popup
@@ -20,10 +21,16 @@ chrome.runtime.onMessage.addListener(
   }
 );
 
-// Listen for bookmark changes to invalidate cache
-chrome.bookmarks.onCreated.addListener(() => bookmarkService.invalidateCache());
-chrome.bookmarks.onRemoved.addListener(() => bookmarkService.invalidateCache());
-chrome.bookmarks.onChanged.addListener(() => bookmarkService.invalidateCache());
-chrome.bookmarks.onMoved.addListener(() => bookmarkService.invalidateCache());
+// Listen for bookmark changes to invalidate cache and trigger sync
+function onBookmarkChange() {
+  bookmarkService.invalidateCache();
+  // Trigger debounced sync (waits 5 seconds after last change)
+  syncService.triggerDebouncedSync();
+}
+
+chrome.bookmarks.onCreated.addListener(onBookmarkChange);
+chrome.bookmarks.onRemoved.addListener(onBookmarkChange);
+chrome.bookmarks.onChanged.addListener(onBookmarkChange);
+chrome.bookmarks.onMoved.addListener(onBookmarkChange);
 
 console.log('BookMate service worker initialized');
