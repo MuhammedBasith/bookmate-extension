@@ -2,10 +2,13 @@ import type {
   MessageRequest,
   MessageResponse,
   GetBookmarksByFolderRequest,
+  SyncTriggerRequest,
 } from '../shared/types/messages';
 import type { AuthResponse } from '../shared/types/auth';
+import type { SyncMessageResponse } from '../shared/types/sync';
 import { bookmarkService } from './bookmarkService';
 import { authService } from './authService';
+import { syncService } from './syncService';
 
 export async function handleMessage(message: MessageRequest): Promise<MessageResponse> {
   try {
@@ -43,6 +46,13 @@ export async function handleMessage(message: MessageRequest): Promise<MessageRes
 
       case 'AUTH_REFRESH':
         return await handleAuthRefresh();
+
+      // Sync messages
+      case 'SYNC_BOOKMARKS':
+        return await handleSyncBookmarks(message as SyncTriggerRequest);
+
+      case 'SYNC_GET_STATUS':
+        return await handleSyncGetStatus();
 
       default:
         return {
@@ -116,6 +126,36 @@ async function handleAuthRefresh(): Promise<AuthResponse> {
     return {
       type: 'AUTH_ERROR',
       error: error instanceof Error ? error.message : 'Token refresh failed',
+    };
+  }
+}
+
+async function handleSyncBookmarks(message: SyncTriggerRequest): Promise<SyncMessageResponse> {
+  try {
+    const syncResponse = await syncService.syncBookmarks(message.mode);
+    return {
+      type: 'SYNC_SUCCESS',
+      data: syncResponse,
+    };
+  } catch (error) {
+    return {
+      type: 'SYNC_ERROR',
+      error: error instanceof Error ? error.message : 'Sync failed',
+    };
+  }
+}
+
+async function handleSyncGetStatus(): Promise<SyncMessageResponse> {
+  try {
+    const syncState = await syncService.getSyncStatus();
+    return {
+      type: 'SYNC_STATUS',
+      data: syncState,
+    };
+  } catch (error) {
+    return {
+      type: 'SYNC_ERROR',
+      error: error instanceof Error ? error.message : 'Failed to get sync status',
     };
   }
 }
