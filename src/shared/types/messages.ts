@@ -7,6 +7,12 @@ import type {
   AuthGetStateRequest,
   AuthRefreshRequest,
 } from './auth';
+import type {
+  SyncMessageRequest,
+  SyncMessageResponse,
+  SyncTriggerRequest,
+  SyncStatusRequest,
+} from './sync';
 
 // Re-export auth types for convenience
 export type {
@@ -17,6 +23,9 @@ export type {
   AuthGetStateRequest,
   AuthRefreshRequest,
 };
+
+// Re-export sync types for convenience
+export type { SyncMessageRequest, SyncMessageResponse, SyncTriggerRequest, SyncStatusRequest };
 
 // Request types
 export interface GetBookmarksRequest {
@@ -36,7 +45,8 @@ export type MessageRequest =
   | GetBookmarksRequest
   | GetFoldersRequest
   | GetBookmarksByFolderRequest
-  | AuthRequest;
+  | AuthRequest
+  | SyncMessageRequest;
 
 // Response types
 export interface BookmarksResponse {
@@ -54,7 +64,12 @@ export interface ErrorResponse {
   error: string;
 }
 
-export type MessageResponse = BookmarksResponse | FoldersResponse | ErrorResponse | AuthResponse;
+export type MessageResponse =
+  | BookmarksResponse
+  | FoldersResponse
+  | ErrorResponse
+  | AuthResponse
+  | SyncMessageResponse;
 
 // Event types (background -> popup)
 export interface BookmarksUpdatedEvent {
@@ -63,4 +78,8 @@ export interface BookmarksUpdatedEvent {
 
 export interface AuthStateChangedEvent {
   type: 'AUTH_STATE_CHANGED';
+}
+
+export interface SyncStateChangedEvent {
+  type: 'SYNC_STATE_CHANGED';
 }
