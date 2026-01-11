@@ -24,7 +24,7 @@
     "identity"
   ],
   "oauth2": {
-    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "client_id": "989234963038-oi2rvbhg946u71fsq3f3ph556qm5r3ud.apps.googleusercontent.com",
     "scopes": [
       "openid",
       "email",
