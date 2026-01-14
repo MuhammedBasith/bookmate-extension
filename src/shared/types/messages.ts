@@ -13,6 +13,7 @@ import type {
   SyncTriggerRequest,
   SyncStatusRequest,
 } from './sync';
+import type { TabBundle, CreateBundleOptions } from './tabBundle';
 
 // Re-export auth types for convenience
 export type {
@@ -41,12 +42,45 @@ export interface GetBookmarksByFolderRequest {
   folderId: string;
 }
 
+// Tab Bundle Request Types
+export interface GetTabBundlesRequest {
+  type: 'GET_TAB_BUNDLES';
+}
+
+export interface CreateTabBundleRequest {
+  type: 'CREATE_TAB_BUNDLE';
+  options?: CreateBundleOptions;
+}
+
+export interface RestoreTabBundleRequest {
+  type: 'RESTORE_TAB_BUNDLE';
+  bundleId: string;
+}
+
+export interface DeleteTabBundleRequest {
+  type: 'DELETE_TAB_BUNDLE';
+  bundleId: string;
+}
+
+export interface OpenBundleTabRequest {
+  type: 'OPEN_BUNDLE_TAB';
+  tabId: string;
+}
+
+export type TabBundleRequest =
+  | GetTabBundlesRequest
+  | CreateTabBundleRequest
+  | RestoreTabBundleRequest
+  | DeleteTabBundleRequest
+  | OpenBundleTabRequest;
+
 export type MessageRequest =
   | GetBookmarksRequest
   | GetFoldersRequest
   | GetBookmarksByFolderRequest
   | AuthRequest
-  | SyncMessageRequest;
+  | SyncMessageRequest
+  | TabBundleRequest;
 
 // Response types
 export interface BookmarksResponse {
@@ -64,12 +98,33 @@ export interface ErrorResponse {
   error: string;
 }
 
+// Tab Bundle Response Types
+export interface TabBundlesResponse {
+  type: 'TAB_BUNDLES_RESPONSE';
+  data: TabBundle[];
+}
+
+export interface TabBundleCreatedResponse {
+  type: 'TAB_BUNDLE_CREATED';
+  data: TabBundle;
+}
+
+export interface TabBundleSuccessResponse {
+  type: 'TAB_BUNDLE_SUCCESS';
+}
+
+export type TabBundleResponse =
+  | TabBundlesResponse
+  | TabBundleCreatedResponse
+  | TabBundleSuccessResponse;
+
 export type MessageResponse =
   | BookmarksResponse
   | FoldersResponse
   | ErrorResponse
   | AuthResponse
-  | SyncMessageResponse;
+  | SyncMessageResponse
+  | TabBundleResponse;
 
 // Event types (background -> popup)
 export interface BookmarksUpdatedEvent {
