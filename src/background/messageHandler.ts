@@ -3,12 +3,18 @@ import type {
   MessageResponse,
   GetBookmarksByFolderRequest,
   SyncTriggerRequest,
+  CreateTabBundleRequest,
+  RestoreTabBundleRequest,
+  DeleteTabBundleRequest,
+  OpenBundleTabRequest,
 } from '../shared/types/messages';
 import type { AuthResponse } from '../shared/types/auth';
 import type { SyncMessageResponse } from '../shared/types/sync';
+import type { TabBundleResponse } from '../shared/types/messages';
 import { bookmarkService } from './bookmarkService';
 import { authService } from './authService';
 import { syncService } from './syncService';
+import { tabBundleService } from './tabBundleService';
 
 export async function handleMessage(message: MessageRequest): Promise<MessageResponse> {
   try {
@@ -53,6 +59,22 @@ export async function handleMessage(message: MessageRequest): Promise<MessageRes
 
       case 'SYNC_GET_STATUS':
         return await handleSyncGetStatus();
+
+      // Tab Bundle messages
+      case 'GET_TAB_BUNDLES':
+        return await handleGetTabBundles();
+
+      case 'CREATE_TAB_BUNDLE':
+        return await handleCreateTabBundle(message as CreateTabBundleRequest);
+
+      case 'RESTORE_TAB_BUNDLE':
+        return await handleRestoreTabBundle(message as RestoreTabBundleRequest);
+
+      case 'DELETE_TAB_BUNDLE':
+        return await handleDeleteTabBundle(message as DeleteTabBundleRequest);
+
+      case 'OPEN_BUNDLE_TAB':
+        return await handleOpenBundleTab(message as OpenBundleTabRequest);
 
       default:
         return {
@@ -158,4 +180,50 @@ async function handleSyncGetStatus(): Promise<SyncMessageResponse> {
       error: error instanceof Error ? error.message : 'Failed to get sync status',
     };
   }
+}
+
+// Tab Bundle Handlers
+async function handleGetTabBundles(): Promise<TabBundleResponse> {
+  const bundles = await tabBundleService.getBundles();
+  return {
+    type: 'TAB_BUNDLES_RESPONSE',
+    data: bundles,
+  };
+}
+
+async function handleCreateTabBundle(
+  message: CreateTabBundleRequest
+): Promise<TabBundleResponse> {
+  const bundle = await tabBundleService.createBundle(message.options);
+  return {
+    type: 'TAB_BUNDLE_CREATED',
+    data: bundle,
+  };
+}
+
+async function handleRestoreTabBundle(
+  message: RestoreTabBundleRequest
+): Promise<TabBundleResponse> {
+  await tabBundleService.restoreBundle(message.bundleId);
+  return {
+    type: 'TAB_BUNDLE_SUCCESS',
+  };
+}
+
+async function handleDeleteTabBundle(
+  message: DeleteTabBundleRequest
+): Promise<TabBundleResponse> {
+  await tabBundleService.deleteBundle(message.bundleId);
+  return {
+    type: 'TAB_BUNDLE_SUCCESS',
+  };
+}
+
+async function handleOpenBundleTab(
+  message: OpenBundleTabRequest
+): Promise<TabBundleResponse> {
+  await tabBundleService.openTab(message.tabId);
+  return {
+    type: 'TAB_BUNDLE_SUCCESS',
+  };
 }
