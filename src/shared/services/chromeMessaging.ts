@@ -3,6 +3,9 @@ import type {
   MessageResponse,
   BookmarksResponse,
   FoldersResponse,
+  TabBundlesResponse,
+  TabBundleCreatedResponse,
+  TabBundleSuccessResponse,
 } from '../types/messages';
 import type { FlattenedBookmark, BookmarkFolder } from '../types/bookmark';
 import type {
@@ -11,6 +14,7 @@ import type {
   AuthLogoutResponse,
   AuthStateResponse,
 } from '../types/auth';
+import type { TabBundle, CreateBundleOptions } from '../types/tabBundle';
 
 /**
  * Type-safe wrapper for Chrome runtime messaging
@@ -96,4 +100,43 @@ export async function authRefresh(): Promise<AuthState> {
     return response.data;
   }
   throw new Error('Token refresh failed');
+}
+
+// Tab Bundle messaging
+export async function getTabBundles(): Promise<TabBundle[]> {
+  const response = await sendMessage<TabBundlesResponse>({
+    type: 'GET_TAB_BUNDLES',
+  });
+  return response.data;
+}
+
+export async function createTabBundle(
+  options?: CreateBundleOptions
+): Promise<TabBundle> {
+  const response = await sendMessage<TabBundleCreatedResponse>({
+    type: 'CREATE_TAB_BUNDLE',
+    options,
+  });
+  return response.data;
+}
+
+export async function restoreTabBundle(bundleId: string): Promise<void> {
+  await sendMessage<TabBundleSuccessResponse>({
+    type: 'RESTORE_TAB_BUNDLE',
+    bundleId,
+  });
+}
+
+export async function deleteTabBundle(bundleId: string): Promise<void> {
+  await sendMessage<TabBundleSuccessResponse>({
+    type: 'DELETE_TAB_BUNDLE',
+    bundleId,
+  });
+}
+
+export async function openBundleTab(tabId: string): Promise<void> {
+  await sendMessage<TabBundleSuccessResponse>({
+    type: 'OPEN_BUNDLE_TAB',
+    tabId,
+  });
 }
