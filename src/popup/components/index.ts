@@ -6,3 +6,7 @@ export * from './EmptyState';
 export * from './Footer';
 export * from './AuthButton';
 export * from './SyncButton';
+export * from './TabBundler';
+export * from './BundleList';
+export * from './BundleItem';
+export * from './SaveTabsButton';
