@@ -21,7 +21,8 @@
   "permissions": [
     "bookmarks",
     "storage",
-    "identity"
+    "identity",
+    "tabs"
   ],
   "oauth2": {
     "client_id": "989234963038-oi2rvbhg946u71fsq3f3ph556qm5r3ud.apps.googleusercontent.com",
