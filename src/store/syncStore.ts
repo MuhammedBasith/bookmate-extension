@@ -5,6 +5,7 @@ interface SyncStore extends SyncState {
   // Actions
   syncBookmarks: (mode?: SyncMode) => Promise<void>;
   getSyncStatus: () => Promise<void>;
+  loadLastSynced: () => Promise<void>;
   clearError: () => void;
 }
 
@@ -81,6 +82,22 @@ export const useSyncStore = create<SyncStore>((set) => ({
     } catch (error) {
       // Silently fail on status check
       console.error('Failed to get sync status:', error);
+    }
+  },
+
+  // Load only lastSyncedAt from background storage (without overwriting isSyncing)
+  loadLastSynced: async () => {
+    try {
+      const response = await sendSyncMessage('SYNC_GET_STATUS');
+
+      if (response.type === 'SYNC_STATUS') {
+        set({
+          lastSyncedAt: response.data.lastSyncedAt,
+          stats: response.data.stats,
+        });
+      }
+    } catch {
+      // Silently fail
     }
   },
 
