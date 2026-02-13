@@ -14,10 +14,13 @@ export function BundleItem({ bundle, isExpanded, onToggle }: BundleItemProps) {
   const { restoreBundle, deleteBundle, openTab } = useTabBundleStore();
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
 
-  const handleRestore = (e: React.MouseEvent) => {
+  const handleRestore = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    restoreBundle(bundle.id);
+    setIsRestoring(true);
+    await restoreBundle(bundle.id);
+    setTimeout(() => setIsRestoring(false), 500);
   };
 
   const handleDeleteClick = (e: React.MouseEvent) => {
@@ -29,8 +32,6 @@ export function BundleItem({ bundle, isExpanded, onToggle }: BundleItemProps) {
     e.stopPropagation();
     setIsDeleting(true);
     await deleteBundle(bundle.id);
-    setIsDeleting(false);
-    setShowConfirm(false);
   };
 
   const handleCancelDelete = (e: React.MouseEvent) => {
@@ -38,114 +39,64 @@ export function BundleItem({ bundle, isExpanded, onToggle }: BundleItemProps) {
     setShowConfirm(false);
   };
 
-  const handleOpenTab = (tabId: string) => {
-    openTab(tabId);
+  const formatRelativeTime = (timestamp: number): string => {
+    const diff = Date.now() - timestamp;
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    if (days < 7) return `${days}d ago`;
+    return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
   return (
-    <div className="border-b border-border last:border-b-0">
-      {/* Bundle Header */}
-      <div
-        onClick={onToggle}
-        className={cn(
-          'flex items-center gap-2 px-3 py-2.5',
-          'hover:bg-accent cursor-pointer transition-colors'
-        )}
-      >
-        {/* Expand/Collapse Icon */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={cn(
-            'flex-shrink-0 transition-transform duration-150',
-            isExpanded && 'rotate-90'
-          )}
-        >
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-
-        {/* Folder Icon */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="flex-shrink-0 text-primary"
-        >
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-        </svg>
-
-        {/* Bundle Name & Count */}
-        <div className="flex-1 min-w-0">
-          <span className="text-sm font-medium text-foreground truncate block">
-            {bundle.name}
-          </span>
+    <div className="bg-card/80 backdrop-blur-sm rounded-2xl shadow-soft border border-black/[0.04]">
+      <div onClick={onToggle} className="flex items-center gap-3 p-3.5 cursor-pointer">
+        {/* Icon */}
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/10 to-blue-500/10 flex items-center justify-center flex-shrink-0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M3 9h18" />
+            <path d="M9 21V9" />
+          </svg>
         </div>
-        <span className="text-xs text-muted-foreground flex-shrink-0">
-          {bundle.tabCount} {bundle.tabCount === 1 ? 'tab' : 'tabs'}
-        </span>
 
-        {/* Action Buttons */}
+        {/* Info */}
+        <div className="flex-1 min-w-0">
+          <p className="text-[13px] font-medium text-foreground truncate leading-tight">{bundle.name}</p>
+          <p className="text-[11px] text-muted-foreground/60 mt-0.5">
+            {bundle.tabCount} tabs · {formatRelativeTime(bundle.dateCreated)}
+          </p>
+        </div>
+
+        {/* Actions */}
         {!showConfirm ? (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            {/* Restore Button */}
+          <div className="flex items-center gap-1">
             <button
               onClick={handleRestore}
-              className={cn(
-                'p-1.5 rounded hover:bg-muted transition-colors',
-                'text-muted-foreground hover:text-foreground'
-              )}
-              title="Open all tabs in new window"
+              disabled={isRestoring}
+              className="p-2 rounded-lg text-primary bg-primary/8 hover:bg-primary/12 transition-colors disabled:opacity-50"
+              title="Open all"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" x2="21" y1="14" y2="3" />
-              </svg>
+              {isRestoring ? (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="animate-spin">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                </svg>
+              ) : (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+              )}
             </button>
-
-            {/* Delete Button */}
             <button
               onClick={handleDeleteClick}
-              className={cn(
-                'p-1.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors',
-                'text-muted-foreground hover:text-red-600'
-              )}
-              title="Delete session"
+              className="p-2 rounded-lg text-muted-foreground/50 hover:text-red-500 hover:bg-red-50 transition-colors"
+              title="Delete"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 6h18" />
                 <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
                 <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -153,17 +104,17 @@ export function BundleItem({ bundle, isExpanded, onToggle }: BundleItemProps) {
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50"
+              className="px-2.5 py-1.5 text-[10px] font-medium rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-50"
             >
               {isDeleting ? '...' : 'Delete'}
             </button>
             <button
               onClick={handleCancelDelete}
-              className="px-2 py-1 text-xs bg-muted text-foreground rounded hover:bg-muted/80"
+              className="px-2.5 py-1.5 text-[10px] font-medium rounded-lg text-muted-foreground bg-muted/60 hover:bg-muted transition-colors"
             >
               Cancel
             </button>
@@ -171,32 +122,41 @@ export function BundleItem({ bundle, isExpanded, onToggle }: BundleItemProps) {
         )}
       </div>
 
-      {/* Expanded Tab List */}
+      {/* Expanded tabs */}
       {isExpanded && (
-        <div className="pl-8 pr-3 pb-2 bg-muted/30">
-          {bundle.tabs.map((tab) => (
-            <div
-              key={tab.id}
-              onClick={() => handleOpenTab(tab.id)}
-              className={cn(
-                'flex items-center gap-2 py-1.5 px-2 rounded',
-                'hover:bg-accent cursor-pointer transition-colors'
-              )}
-            >
-              <img
-                src={getFaviconUrl(tab.url)}
-                alt=""
-                width={14}
-                height={14}
-                className="flex-shrink-0 rounded"
-                loading="lazy"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = getFaviconUrl('example.com');
-                }}
-              />
-              <span className="text-xs text-foreground truncate flex-1">{tab.title}</span>
-            </div>
-          ))}
+        <div className="px-3.5 pb-3.5">
+          <div className="bg-background/50 rounded-xl overflow-hidden border border-black/[0.02]">
+            {bundle.tabs.map((tab, i) => (
+              <div
+                key={tab.id}
+                onClick={() => openTab(tab.id)}
+                className={cn(
+                  'flex items-center gap-2.5 px-3 py-2.5 cursor-pointer',
+                  'hover:bg-muted/30 transition-colors',
+                  i !== bundle.tabs.length - 1 && 'border-b border-border/20'
+                )}
+              >
+                <img
+                  src={getFaviconUrl(tab.url)}
+                  alt=""
+                  width={14}
+                  height={14}
+                  className="rounded-sm opacity-60"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = getFaviconUrl('example.com');
+                  }}
+                />
+                <span className="text-[11px] text-foreground/60 truncate flex-1">
+                  {tab.title}
+                </span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground/25 flex-shrink-0">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" x2="21" y1="14" y2="3" />
+                </svg>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
