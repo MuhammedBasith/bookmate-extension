@@ -93,6 +93,12 @@ export async function handleMessage(message: MessageRequest): Promise<MessageRes
 async function handleAuthLogin(): Promise<AuthResponse> {
   try {
     const authState = await authService.signIn();
+
+    // Auto-sync bookmarks after login (fire-and-forget)
+    syncService.initialSync().catch((err) =>
+      console.error('Auto-sync after login failed:', err)
+    );
+
     return {
       type: 'AUTH_LOGIN_RESPONSE',
       success: true,
