@@ -22,3 +22,29 @@ export interface BookmarkFolder {
   depth: number;
   bookmarkCount: number;
 }
+
+/** Bookmark enriched with AI pipeline data (from semantic search API) */
+export interface SemanticBookmark {
+  id: string;
+  chromeId: string;
+  title: string;
+  url: string;
+  folderPath: string | null;
+  dateAdded: string | null;
+  crawlStatus: string;
+  summary: string | null;
+  similarity: number;
+}
+
+/** Pipeline processing status counts */
+export interface PipelineStatus {
+  total: number;
+  pending: number;
+  crawling: number;
+  summarizing: number;
+  embedding: number;
+  completed: number;
+  failed: number;
+  skipped: number;
+  isRunning: boolean;
+}
