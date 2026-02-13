@@ -4,15 +4,15 @@ import { useAuthStore } from '../../store/authStore';
 
 export function SyncButton() {
   const { isAuthenticated } = useAuthStore();
-  const { isSyncing, lastSyncedAt, error, syncBookmarks, getSyncStatus, clearError } =
+  const { isSyncing, lastSyncedAt, error, syncBookmarks, loadLastSynced, clearError } =
     useSyncStore();
 
-  // Get sync status on mount
+  // Load last synced time on mount (without overwriting isSyncing)
   useEffect(() => {
     if (isAuthenticated) {
-      getSyncStatus();
+      loadLastSynced();
     }
-  }, [isAuthenticated, getSyncStatus]);
+  }, [isAuthenticated, loadLastSynced]);
 
   // Don't show if not authenticated
   if (!isAuthenticated) {
