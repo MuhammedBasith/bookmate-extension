@@ -21,6 +21,8 @@ export const API_ENDPOINTS = {
   BOOKMARKS: '/bookmarks',
   BOOKMARKS_SYNC: '/bookmarks/sync',
   BOOKMARKS_SEARCH: '/bookmarks/search',
+  BOOKMARKS_CRAWL: '/bookmarks/crawl',
+  BOOKMARKS_CRAWL_STATUS: '/bookmarks/crawl/status',
 
   // Folders
   FOLDERS: '/folders',
