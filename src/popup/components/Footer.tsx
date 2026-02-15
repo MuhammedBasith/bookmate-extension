@@ -4,7 +4,7 @@ import { useAuthStore } from '../../store/authStore';
 import { SyncButton } from './SyncButton';
 
 function PipelineIndicator() {
-  const { pipelineStatus, isRetrying, retryFailedBookmarks } = usePipelineStore();
+  const { pipelineStatus, isRetrying, retryFailedBookmarks, isReEmbedding, reEmbed } = usePipelineStore();
   const { isAuthenticated } = useAuthStore();
 
   if (!isAuthenticated || !pipelineStatus) return null;
@@ -49,6 +49,28 @@ function PipelineIndicator() {
               <path d="M3 3v5h5" />
             </svg>
           )}
+        </button>
+      )}
+
+      {/* Temp: Re-embed button */}
+      {!isRunning && completed > 0 && (
+        <button
+          onClick={reEmbed}
+          disabled={isReEmbedding}
+          className="flex items-center gap-1 text-[10px] text-orange-500 hover:text-orange-600 transition-colors disabled:opacity-50"
+          title="Re-embed all bookmarks with OpenAI"
+        >
+          {isReEmbedding ? (
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="animate-spin">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+          ) : (
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          )}
+          re-embed
         </button>
       )}
     </span>
