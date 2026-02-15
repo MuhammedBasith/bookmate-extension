@@ -23,6 +23,7 @@ export const API_ENDPOINTS = {
   BOOKMARKS_SEARCH: '/bookmarks/search',
   BOOKMARKS_CRAWL: '/bookmarks/crawl',
   BOOKMARKS_CRAWL_STATUS: '/bookmarks/crawl/status',
+  BOOKMARKS_CRAWL_RE_EMBED: '/bookmarks/crawl/re-embed',
 
   // Folders
   FOLDERS: '/folders',
