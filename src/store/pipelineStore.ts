@@ -10,6 +10,7 @@ interface PipelineStore {
   isSemanticSearching: boolean;
   pipelineStatus: PipelineStatus | null;
   isRetrying: boolean;
+  isReEmbedding: boolean;
 
   // Actions
   setSearchMode: (mode: 'text' | 'semantic') => void;
@@ -17,6 +18,7 @@ interface PipelineStore {
   setIsSemanticSearching: (searching: boolean) => void;
   fetchPipelineStatus: () => Promise<void>;
   retryFailedBookmarks: () => Promise<void>;
+  reEmbed: () => Promise<void>;
   clearSemanticResults: () => void;
 }
 
@@ -26,6 +28,7 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
   isSemanticSearching: false,
   pipelineStatus: null,
   isRetrying: false,
+  isReEmbedding: false,
 
   setSearchMode: (searchMode) => set({ searchMode }),
   setSemanticResults: (semanticResults) => set({ semanticResults, isSemanticSearching: false }),
@@ -63,6 +66,18 @@ export const usePipelineStore = create<PipelineStore>((set, get) => ({
       console.error('[BookMate] Retry failed bookmarks error:', error);
     } finally {
       set({ isRetrying: false });
+    }
+  },
+
+  reEmbed: async () => {
+    set({ isReEmbedding: true });
+    try {
+      await apiClient.post(API_ENDPOINTS.BOOKMARKS_CRAWL_RE_EMBED, {});
+      await get().fetchPipelineStatus();
+    } catch (error) {
+      console.error('[BookMate] Re-embed error:', error);
+    } finally {
+      set({ isReEmbedding: false });
     }
   },
 }));
