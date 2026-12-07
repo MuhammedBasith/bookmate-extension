@@ -49,20 +49,14 @@ export function App() {
       <header className="relative px-5 pt-5 pb-4">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-soft">
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="white"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-              </svg>
-            </div>
+            <img
+              src="/icons/icon-48.png"
+              srcSet="/icons/icon-48.png 1x, /icons/icon-128.png 2x"
+              width={32}
+              height={32}
+              alt=""
+              className="w-8 h-8"
+            />
             <span className="text-[15px] font-semibold text-foreground tracking-tight">BookMate</span>
           </div>
           <AuthButton />
